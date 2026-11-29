@@ -334,3 +334,95 @@ All development within ServiceHub should adhere to the following principles:
 * Follow established coding standards.
 * Prioritize security from the beginning.
 * Build with future scalability in mind.
+
+# 18. API Design Conventions
+
+## POST-Only API Convention
+
+Service Hub uses a POST-only API design.
+
+All application API endpoints use the HTTP `POST` method, including operations that would traditionally be represented by `GET`, `PATCH`, or `DELETE`.
+
+The purpose of this convention is to maintain a consistent request/response contract across the application and to ensure that operation parameters are passed through a structured request payload.
+
+## Endpoint Structure
+
+Endpoints should describe the operation being performed rather than relying on HTTP verbs to represent the operation.
+
+Examples:
+
+```text
+POST /roles/list
+POST /roles/detail
+POST /roles/create
+POST /roles/update
+POST /roles/delete
+```
+
+## Request Parameters
+
+Parameters required to perform an operation must be supplied in the request body.
+
+For example:
+
+POST /roles/detail
+Content-Type: application/json
+
+{
+  "id": "role-uuid"
+}
+
+
+For an update operation:
+
+
+POST /roles/update
+Content-Type: application/json
+
+{
+  "id": "role-uuid",
+  "name": "Department Manager",
+  "description": "Updated description"
+}
+
+
+## Route Design Rules
+
+The following rules apply throughout the application:
+
+1. All application endpoints use `POST`.
+2. Resource IDs must not be passed as URL path parameters.
+3. Operation-specific input must be passed through the request body.
+4. Controllers should use DTOs to validate request payloads.
+5. Endpoints should use descriptive operation names such as:
+
+   * `/list`
+   * `/detail`
+   * `/create`
+   * `/update`
+   * `/delete`
+   * `/assign`
+   * `/remove`
+   * `/export`
+6. Authentication and authorization requirements apply independently of the HTTP method.
+7. This convention applies to all modules unless a future ADR explicitly changes the convention.
+
+## Example
+
+Instead of:
+
+GET    /roles
+GET    /roles/:id
+POST   /roles
+PATCH  /roles/:id
+DELETE /roles/:id
+
+the application uses:
+
+POST /roles/list
+POST /roles/detail
+POST /roles/create
+POST /roles/update
+POST /roles/delete
+
+This convention must be followed by backend controllers, frontend API clients, API documentation, and integration tests.
